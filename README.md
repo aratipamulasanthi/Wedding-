@@ -106,3 +106,105 @@
     <script src="script.js"></script>
 </body>
 </html>
+*css start here*:root {
+    --bg-divine: #fdf5e6; /* Divine Sandalwood Cream */
+    --gold: #d4af37;
+    --gold-bright: #f9e29a;
+}
+
+body {
+    margin: 0; padding: 0; background-color: var(--bg-divine);
+    color: #4b3621; font-family: 'Montserrat', sans-serif;
+    overflow-x: hidden;
+}
+
+#particle-canvas { position: fixed; top: 0; left: 0; z-index: -2; }
+
+.radha-krishna-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: url('https://i.imgur.com/your-radha-krishna-pic.png') center/contain no-repeat;
+    opacity: 0.08; z-index: -1;
+}
+
+.gold-text {
+    background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.glass {
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 20px;
+    padding: 30px;
+}
+
+.hero { height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+.date-badge { display: inline-block; padding: 10px 40px; border: 2px solid var(--gold); border-radius: 50px; font-weight: bold; margin: 20px 0; }
+
+.timeline-grid, .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 40px; }
+
+.event-card.highlight { border: 2px solid var(--gold); background: rgba(212, 175, 55, 0.08); }
+.step { font-size: 0.8rem; font-weight: bold; color: var(--gold); letter-spacing: 2px; }
+
+.map-box iframe { border-radius: 15px; border: 2px solid var(--gold); margin: 15px 0; }
+
+.nav-btn {
+    display: inline-block; padding: 12px 25px; background: var(--gold);
+    color: #fff; text-decoration: none; border-radius: 30px; font-weight: bold;
+}
+
+.petal { position: fixed; background: #ffc0cb; border-radius: 150% 0 150% 0; pointer-events: none; z-index: 100; }
+.script-font { font-family: 'Great Vibes', cursive; font-size: 4rem; }
+.ornament { font-family: 'Cinzel Decorative', cursive; }
+*// 1. 3D GOLD PARTICLES
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('particle-canvas'), alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const particlesGeo = new THREE.BufferGeometry();
+const count = 1500;
+const posArray = new Float32Array(count * 3);
+for(let i=0; i<count * 3; i++) {
+    posArray[i] = (Math.random() - 0.5) * 10;
+}
+particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+const material = new THREE.PointsMaterial({ size: 0.005, color: '#d4af37' });
+const mesh = new THREE.Points(particlesGeo, material);
+scene.add(mesh);
+camera.position.z = 2.5;
+
+function animateParticles() {
+    requestAnimationFrame(animateParticles);
+    mesh.rotation.y += 0.001;
+    renderer.render(scene, camera);
+}
+animateParticles();
+
+// 2. FLOWER FALLING
+function createPetal() {
+    const petal = document.createElement('div');
+    petal.classList.add('petal');
+    document.getElementById('flower-rain').appendChild(petal);
+    petal.style.left = Math.random() * window.innerWidth + 'px';
+    petal.style.width = Math.random() * 15 + 10 + 'px';
+    petal.style.height = petal.style.width;
+
+    gsap.to(petal, {
+        y: window.innerHeight + 50,
+        x: '+=100',
+        rotation: 360,
+        duration: Math.random() * 5 + 5,
+        onComplete: () => petal.remove()
+    });
+}
+setInterval(createPetal, 400);
+
+// 3. SCROLL REVEALS
+gsap.registerPlugin(ScrollTrigger);
+document.querySelectorAll('.reveal').forEach(el => {
+    gsap.from(el, { scrollTrigger: el, opacity: 0, y: 70, duration: 1.5 });
+});
+html start here *
